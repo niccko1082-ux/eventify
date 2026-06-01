@@ -1,31 +1,32 @@
 package org.eventify.Service;
 
+import lombok.RequiredArgsConstructor;
 import org.eventify.Repository.SiteRepository;
 import org.eventify.models.Site;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
 @Service
+@Transactional
+@RequiredArgsConstructor
 public class SiteService {
 
     private final SiteRepository siteRepository;
 
-    public SiteService(SiteRepository siteRepository) {
-        this.siteRepository = siteRepository;
-    }
-
-    public Page<Site> getAll(Pageable pageable){
+    public Slice<Site> getAll(Pageable pageable){
         return siteRepository.findAll(pageable);
     }
 
-    public Optional<Site> getByID(Long id){
-        return Optional.ofNullable(siteRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sitio no encontrado con ID: " + id)));
+    public Site getByID(Long id){
+        return siteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sitio no encontrado con ID: " + id));
     }
 
     public Site create(Site site){
@@ -39,9 +40,9 @@ public class SiteService {
         if(id == null){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID de entrada debe ser válido");
         }
-        if(!siteRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Sitio no encontrado con ID: " + id);
-        }
+
+        Site site = siteRepository.findById(id)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Venue was no found with ID " + id));
         siteRepository.deleteById(id);
         return true;
     }

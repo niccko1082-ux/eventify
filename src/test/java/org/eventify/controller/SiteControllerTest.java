@@ -6,14 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Arrays;
-import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -32,13 +30,13 @@ public class SiteControllerTest {
 
     @Test
     void testGetAllSites() throws Exception {
-        // Arrange: Preparamos los datos simulados (Mock)
-        Site site1 = new Site(1L, "Concert Hall", "123 Main St", "New York");
-        Site site2 = new Site(2L, "Stadium", "456 Broad St", "Los Angeles");
-        Page<Site> sitePage = new PageImpl<>(Arrays.asList(site1, site2));
-        when(siteService.getAll(any(Pageable.class))).thenReturn(sitePage);
+        // Arrange
+        Site site1 = new Site(1L, "Concert Hall", "123 Main St", "New York", 100);
+        Site site2 = new Site(2L, "Stadium",      "456 Broad St", "Los Angeles", 50000);
+        when(siteService.getAll(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(Arrays.asList(site1, site2)));
 
-        // Act & Assert: Ejecutamos la llamada HTTP y verificamos el resultado
+        // Act & Assert
         mockMvc.perform(get("/site/")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
@@ -48,9 +46,9 @@ public class SiteControllerTest {
 
     @Test
     void testGetSiteById() throws Exception {
-        // Arrange
-        Site site = new Site(1L, "Concert Hall", "123 Main St", "New York");
-        when(siteService.getByID(1L)).thenReturn(Optional.of(site));
+        // Arrange — getByID retorna Site directamente (no Optional)
+        Site site = new Site(1L, "Concert Hall", "123 Main St", "New York", 100);
+        when(siteService.getByID(1L)).thenReturn(site);
 
         // Act & Assert
         mockMvc.perform(get("/site/1")

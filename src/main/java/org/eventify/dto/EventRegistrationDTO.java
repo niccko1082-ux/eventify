@@ -1,18 +1,20 @@
 package org.eventify.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.util.List;
 
-@Getter
-@Setter
-public class EventRegistrationDTO {
+public record EventRegistrationDTO(
+    @NotBlank(message = "El nombre del evento es obligatorio")
+    String eventName,
 
-    // Fields for the event
-    private String eventName;
-    private String eventType;
+    @NotNull(message = "La fecha del evento es obligatoria")
+    LocalDate eventDate,
 
-    // Fields for the venue
-    private String siteName;
-    private String address;
-    private String city;
-}
+    @NotNull(message = "Debe seleccionar un lugar (Site)")
+    Long siteId,
+
+    @NotNull(message = "Debe seleccionar al menos una categoría")
+    List<Long> categoryIds
+) {}

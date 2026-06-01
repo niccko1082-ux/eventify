@@ -18,10 +18,10 @@ public class SiteRepositoryTest {
     @Test
     public void testSaveAndFindBySiteNameContainingIgnoreCase() {
         // Arrange
-        Site site = new Site(null, "Gran Teatro", "Avenida Siempre Viva 123", "Springfield");
+        Site site = new Site(null, "Gran Teatro", "Avenida Siempre Viva 123", "Springfield", 100);
         siteRepository.save(site);
 
-        Site site2 = new Site(null, "Teatro Pequeño", "Calle Falsa 456", "Shelbyville");
+        Site site2 = new Site(null, "Teatro Pequeño", "Calle Falsa 456", "Shelbyville", 50);
         siteRepository.save(site2);
 
         // Act
