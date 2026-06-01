@@ -7,27 +7,82 @@
 <body>
     <h1>Catálogo de Eventos</h1>
 
-    <!-- 1. th:if / th:unless -->
+    <!-- FORMULARIO DE BÚSQUEDA Y FILTRADO -->
+    <fieldset>
+        <legend>Filtros de Búsqueda</legend>
+        <form th:action="@{/admin/events}" method="get">
+            <label>Ciudad:
+                <input type="text" name="city" th:value="${city}" placeholder="Ej. Cancún"/>
+            </label>
+            
+            <label>Categoría:
+                <select name="categoryId">
+                    <option value="">-- Todas --</option>
+                    <option th:each="cat : ${categories}" 
+                            th:value="${cat.id}" 
+                            th:text="${cat.category}"
+                            th:selected="${cat.id == categoryId}"></option>
+                </select>
+            </label>
+
+            <label>Capacidad Mínima:
+                <input type="number" name="minCapacity" th:value="${minCapacity}" />
+            </label>
+
+            <label>Fecha Inicio:
+                <input type="date" name="startDate" th:value="${startDate}" />
+            </label>
+            
+            <label>Fecha Fin:
+                <input type="date" name="endDate" th:value="${endDate}" />
+            </label>
+
+            <button type="submit">Buscar</button>
+            <a th:href="@{/admin/events}">Limpiar Filtros</a>
+        </form>
+    </fieldset>
+
+    <br>
+
     <div th:if="${#lists.isEmpty(events)}">
-        <p>No hay eventos registrados.</p>
+        <p>No hay eventos registrados que coincidan con los filtros.</p>
     </div>
 
+    <!-- TABLA DE RESULTADOS -->
     <table th:unless="${#lists.isEmpty(events)}" border="1">
         <tr>
             <th>Nombre del Evento</th>
-            <th>Tipo</th>
-            <th>Sitio</th>
+            <th>Fecha</th>
+            <th>Recinto (Site)</th>
+            <th>Ciudad</th>
         </tr>
-        <!-- 2. th:each -->
-        <tr th:each="evento : ${events}">
-            <!-- 3. th:text -->
-            <td th:text="${evento.name}"></td>
-            <td th:text="${evento.type}"></td>
-            <td th:text="${evento.site.siteName}"></td>
+        <!-- Ahora 'events' es una lista de EventSummaryDTO -->
+        <tr th:each="dto : ${events}">
+            <td th:text="${dto.eventName}"></td>
+            <td th:text="${dto.date}"></td>
+            <td th:text="${dto.siteName}"></td>
+            <td th:text="${dto.city}"></td>
         </tr>
     </table>
 
     <br>
+
+    <!-- PAGINACIÓN CON ESTADO DE FILTROS -->
+    <div>
+        <a th:if="${hasPrevious}" 
+           th:href="@{/admin/events(page=${currentPage - 1}, size=10, city=${city}, categoryId=${categoryId}, minCapacity=${minCapacity}, startDate=${startDate}, endDate=${endDate})}">
+           &laquo; Anterior
+        </a>
+        
+        <span th:text="'Página ' + (${currentPage} + 1)"></span>
+        
+        <a th:if="${hasNext}" 
+           th:href="@{/admin/events(page=${currentPage + 1}, size=10, city=${city}, categoryId=${categoryId}, minCapacity=${minCapacity}, startDate=${startDate}, endDate=${endDate})}">
+           Siguiente &raquo;
+        </a>
+    </div>
+
+    <br><br>
     <a th:href="@{/admin/events/new}">Registrar Nuevo Evento</a>
 </body>
 </html>

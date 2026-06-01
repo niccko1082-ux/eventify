@@ -25,28 +25,36 @@
             </div>
             
             <div>
-                <label>Tipo de Evento:</label>
-                <input type="text" th:field="*{eventType}" required />
+                <label>Fecha del Evento:</label>
+                <input type="date" th:field="*{eventDate}" required />
             </div>
         </fieldset>
 
         <!-- === SECCIÓN DEL SITIO (VENUE) === -->
         <fieldset>
-            <legend>Detalles de la Ubicación (Sitio)</legend>
+            <legend>Ubicación (Venue)</legend>
             
             <div>
-                <label>Nombre del Sitio:</label>
-                <input type="text" th:field="*{siteName}" required />
+                <label>Seleccionar Recinto:</label>
+                <select th:field="*{siteId}" required>
+                    <option value="" disabled selected>-- Seleccione un lugar --</option>
+                    <option th:each="site : ${sites}" 
+                            th:value="${site.id}" 
+                            th:text="${site.siteName + ' - ' + site.city + ' (Capacidad: ' + site.capacity + ')'}"></option>
+                </select>
             </div>
+        </fieldset>
+
+        <!-- === SECCIÓN DE CATEGORÍAS === -->
+        <fieldset>
+            <legend>Categorías</legend>
             
             <div>
-                <label>Dirección:</label>
-                <input type="text" th:field="*{address}" required />
-            </div>
-            
-            <div>
-                <label>Ciudad:</label>
-                <input type="text" th:field="*{city}" required />
+                <label>Seleccionar Categorías:</label>
+                <div th:each="category : ${categories}">
+                    <input type="checkbox" th:field="*{categoryIds}" th:value="${category.id}" />
+                    <label th:for="${#ids.prev('categoryIds')}" th:text="${category.category}"></label>
+                </div>
             </div>
         </fieldset>
 
