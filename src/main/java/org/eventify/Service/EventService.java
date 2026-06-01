@@ -1,37 +1,63 @@
 package org.eventify.Service;
 
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.eventify.Repository.EventRepository;
+import org.eventify.Repository.SiteRepository;
+import org.eventify.Repository.CategoryRepository;
+import org.eventify.dto.EventRegistrationDTO;
+import org.eventify.dto.EventSummaryDTO;
+import org.eventify.models.Category;
 import org.eventify.models.Event;
-import org.springframework.data.domain.Page;
+import org.eventify.models.Site;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
+@RequiredArgsConstructor
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final SiteRepository siteRepository;
+    private final CategoryRepository categoryRepository;
 
-    public EventService(EventRepository eventRepository) {
-        this.eventRepository = eventRepository;
-    }
-
-    public Page<Event> getAll(Pageable pageable){
+    public Slice<Event> getAll(Pageable pageable){
         return eventRepository.findAll(pageable);
     }
 
-    public Optional<Event> getByID(Long id){
-        return Optional.ofNullable(eventRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado con ID: " + id)));
+    public Slice<EventSummaryDTO> getFilteredEvents(String city, Long categoryId, Integer minCapacity, LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        return eventRepository.findFilteredEvents(city, categoryId, minCapacity, startDate, endDate, pageable);
     }
 
-    public Event create(Event event){
-        if(event == null || event.getName().isEmpty() || event.getType().isEmpty()){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Todos los campos obligatorios deben ser llenados");
+    public Event getByID(Long id){
+        return eventRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado con ID: " + id));
+    }
+
+    public Event create(EventRegistrationDTO dto){
+        Site site = siteRepository.findById(dto.siteId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar (Site) no encontrado"));
+
+        List<Category> categories = categoryRepository.findAllById(dto.categoryIds());
+        if (categories.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe proporcionar categorías válidas");
         }
+
+        Event event = new Event();
+        event.setName(dto.eventName());
+        event.setDate(dto.eventDate());
+        event.setSite(site);
+        event.setCategories(categories);
+
         return eventRepository.save(event);
     }
 
@@ -54,7 +80,7 @@ public class EventService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado con ID: " + id));
         
         existingEvent.setName(event.getName());
-        existingEvent.setType(event.getType());
+
         
         return eventRepository.save(existingEvent);
     }

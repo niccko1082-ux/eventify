@@ -4,8 +4,8 @@ import org.eventify.models.Event;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Slice;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -17,19 +17,22 @@ public class EventRepositoryTest {
 
     @Test
     public void testSaveAndFindByNameContainingIgnoreCase() {
-        // Arrange
-        Event event1 = new Event(null, "Concierto de Rock", "Música");
-        eventRepository.save(event1);
+        // Arrange — usar builder con setters (NoArgsConstructor + Lombok)
+        Event event1 = new Event();
+        event1.setName("Concierto de Rock");
 
-        Event event2 = new Event(null, "Concierto Sinfónico", "Música Clásica");
+        Event event2 = new Event();
+        event2.setName("Concierto Sinfónico");
+
+        eventRepository.save(event1);
         eventRepository.save(event2);
 
-        // Act
+        // Act — findByNameContainingIgnoreCase retorna Slice, no Page
         PageRequest pageable = PageRequest.of(0, 10);
-        Page<Event> result = eventRepository.findByNameContainingIgnoreCase("concierto", pageable);
+        Slice<Event> result = eventRepository.findByNameContainingIgnoreCase("concierto", pageable);
 
         // Assert
-        assertEquals(2, result.getTotalElements());
+        assertEquals(2, result.getNumberOfElements());
         assertTrue(result.getContent().stream().anyMatch(e -> e.getName().equals("Concierto de Rock")));
     }
 }
